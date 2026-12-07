@@ -1,113 +1,68 @@
-# Отчёт сбора — 07.12.2026 00:06 (Астана)
+# Отчёт сбора — 08.12.2026 04:28 (Астана)
 
 ## Что не собралось
 - Универсальный (Shopify и Shop Simon)
 - THE OUTNET
 
 ## Файлы, которые не обновились сегодня
-- alo
-- ashford
-- asphaltgold
-- burker
-- champion
-- dkny
-- end
-- evo_bags
-- evo_men
-- evo_women
-- gymshark
-- juicy
-- jwpei
-- karl
-- laphont
-- reebok
-- saucony
-- shoebacca_men
-- shoebacca_women
-- shoepalace
-- shopsimon
-- shopsimon_coach
-- shopsimon_mk
-- simon_adidas
-- simon_anthropologie
-- simon_birkenstock
-- simon_brooksbrothers
-- simon_calvinklein
-- simon_clarks
-- simon_crocs
-- simon_drmartens
-- simon_footlocker
-- simon_fossil
-- simon_guessfactory
-- simon_hoka
-- simon_hugoboss
-- simon_lululemon
-- simon_marcjacobs
-- simon_newbalance
-- skechers
-- stevemadden_bags
-- stevemadden_men
-- stevemadden_women
-- toryburch
-- uspa
-- wss
+- Нет: все файлы свежие.
 
 ## Что собрано
 
 | Магазин | Товаров в Sale | В топе | Дата файла |
 |---|---|---|---|
-| 6pm_men | 100 | 50 | 07.12 |
-| 6pm_women | 100 | 50 | 07.12 |
-| alo | 100 | 50 | 06.12 |
-| ashford | 0 | 0 | 06.12 |
-| asphaltgold | 100 | 50 | 06.12 |
-| burker | 0 | 0 | 06.12 |
-| champion | 100 | 50 | 06.12 |
-| dkny | 100 | 50 | 06.12 |
-| end | 100 | 50 | 06.12 |
-| evo_bags | 100 | 50 | 06.12 |
-| evo_men | 100 | 50 | 06.12 |
-| evo_women | 100 | 50 | 06.12 |
-| gymshark | 100 | 50 | 06.12 |
-| juicy | 80 | 50 | 06.12 |
-| jwpei | 100 | 50 | 06.12 |
-| karl | 69 | 50 | 06.12 |
-| laphont | 18 | 18 | 06.12 |
-| puma | 100 | 50 | 07.12 |
-| reebok | 100 | 50 | 06.12 |
-| saucony | 70 | 50 | 06.12 |
-| shoebacca_men | 100 | 50 | 06.12 |
-| shoebacca_women | 100 | 50 | 06.12 |
-| shoepalace | 100 | 50 | 06.12 |
-| shopsimon | 100 | 50 | 06.12 |
-| shopsimon_coach | 100 | 50 | 06.12 |
-| shopsimon_mk | 100 | 50 | 06.12 |
-| simon_adidas | 100 | 50 | 06.12 |
-| simon_anthropologie | 100 | 50 | 06.12 |
-| simon_birkenstock | 100 | 50 | 06.12 |
-| simon_brooksbrothers | 100 | 50 | 06.12 |
-| simon_calvinklein | 100 | 50 | 06.12 |
-| simon_clarks | 100 | 50 | 06.12 |
-| simon_crocs | 100 | 50 | 06.12 |
-| simon_drmartens | 100 | 50 | 06.12 |
-| simon_footlocker | 0 | 0 | 06.12 |
-| simon_fossil | 100 | 50 | 06.12 |
-| simon_guessfactory | 100 | 50 | 06.12 |
-| simon_hoka | 100 | 50 | 06.12 |
-| simon_hugoboss | 100 | 50 | 06.12 |
-| simon_lululemon | 100 | 50 | 06.12 |
-| simon_marcjacobs | 100 | 50 | 06.12 |
-| simon_newbalance | 42 | 42 | 06.12 |
-| skechers | 100 | 50 | 06.12 |
-| snipes_de | 100 | 50 | 07.12 |
-| stevemadden_bags | 86 | 50 | 06.12 |
-| stevemadden_men | 55 | 50 | 06.12 |
-| stevemadden_women | 100 | 50 | 06.12 |
-| toryburch | 100 | 50 | 06.12 |
-| uspa | 43 | 43 | 06.12 |
-| vs | 100 | 50 | 07.12 |
-| wss | 100 | 50 | 06.12 |
-| zappos_men | 100 | 50 | 07.12 |
-| zappos_women | 100 | 50 | 07.12 |
+| 6pm_men | 100 | 50 | 08.12 |
+| 6pm_women | 100 | 50 | 08.12 |
+| alo | 100 | 50 | 08.12 |
+| ashford | 0 | 0 | 08.12 |
+| asphaltgold | 100 | 50 | 08.12 |
+| burker | 0 | 0 | 08.12 |
+| champion | 100 | 50 | 08.12 |
+| dkny | 100 | 50 | 08.12 |
+| end | 100 | 50 | 08.12 |
+| evo_bags | 100 | 50 | 08.12 |
+| evo_men | 100 | 50 | 08.12 |
+| evo_women | 100 | 50 | 08.12 |
+| gymshark | 100 | 50 | 08.12 |
+| juicy | 80 | 50 | 08.12 |
+| jwpei | 100 | 50 | 08.12 |
+| karl | 69 | 50 | 08.12 |
+| laphont | 18 | 18 | 08.12 |
+| puma | 100 | 50 | 08.12 |
+| reebok | 100 | 50 | 08.12 |
+| saucony | 70 | 50 | 08.12 |
+| shoebacca_men | 100 | 50 | 08.12 |
+| shoebacca_women | 100 | 50 | 08.12 |
+| shoepalace | 100 | 50 | 08.12 |
+| shopsimon | 100 | 50 | 08.12 |
+| shopsimon_coach | 100 | 50 | 08.12 |
+| shopsimon_mk | 100 | 50 | 08.12 |
+| simon_adidas | 100 | 50 | 08.12 |
+| simon_anthropologie | 100 | 50 | 08.12 |
+| simon_birkenstock | 100 | 50 | 08.12 |
+| simon_brooksbrothers | 100 | 50 | 08.12 |
+| simon_calvinklein | 100 | 50 | 08.12 |
+| simon_clarks | 100 | 50 | 08.12 |
+| simon_crocs | 100 | 50 | 08.12 |
+| simon_drmartens | 100 | 50 | 08.12 |
+| simon_footlocker | 0 | 0 | 08.12 |
+| simon_fossil | 100 | 50 | 08.12 |
+| simon_guessfactory | 100 | 50 | 08.12 |
+| simon_hoka | 100 | 50 | 08.12 |
+| simon_hugoboss | 100 | 50 | 08.12 |
+| simon_lululemon | 100 | 50 | 08.12 |
+| simon_marcjacobs | 100 | 50 | 08.12 |
+| simon_newbalance | 42 | 42 | 08.12 |
+| skechers | 100 | 50 | 08.12 |
+| snipes_de | 100 | 50 | 08.12 |
+| stevemadden_bags | 86 | 50 | 08.12 |
+| stevemadden_men | 54 | 50 | 08.12 |
+| stevemadden_women | 100 | 50 | 08.12 |
+| toryburch | 100 | 50 | 08.12 |
+| uspa | 41 | 41 | 08.12 |
+| vs | 100 | 50 | 08.12 |
+| wss | 100 | 50 | 08.12 |
+| zappos_men | 100 | 50 | 08.12 |
+| zappos_women | 100 | 50 | 08.12 |
 
-Всего магазинов с файлом: 53. Сбор отчёта: 00:06 по Астане.
+Всего магазинов с файлом: 53. Сбор отчёта: 04:28 по Астане.
