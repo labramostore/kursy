@@ -162,6 +162,11 @@ jobs:
               "simon_champs": ("Champs Sports (через Shop Simon)", "https://shop.simon.com", "/collections/store-champs"),
               "simon_katespade": ("Kate Spade (через Shop Simon)", "https://shop.simon.com", "/collections/store-kate-spade"),
               "simon_katespadeoutlet": ("Kate Spade Outlet (через Shop Simon)", "https://shop.simon.com", "/collections/store-kate-spade-outlet"),
+              # косметика, 13.12.2026: сборщики готовы, в ежедневный сбор не входят (косметика на паузе)
+              "besame": ("Besame Cosmetics", "https://besamecosmetics.com", "/collections/all"),
+              "bliss": ("Bliss", "https://www.blissworld.com", "/collections/all"),
+              "clinique": ("Clinique", "https://www.clinique.com", "/collections/all"),
+              "rhode": ("Rhode", "https://www.rhodeskin.com", "/collections/all"),
               # добавлено 14.11.2026
               "burker": ("Burker (часы)", "https://www.burkerwatches.com", "/collections/sale"),
               "laphont": ("Laphont", "https://laphont.com", "/en-us/collections/sale"),  # без /en-us цены не американские (сверено 14.11)
@@ -361,7 +366,7 @@ jobs:
 
           # Не берём в ежедневный сбор (решение Ильи): косметика, детские, техника на паузе; ALDO и Forever 21 убраны из подборки.
           # Сборщики этих сайтов остаются в файлах на случай возврата, но в облако не ходят.
-          НЕ_В_СБОРЕ = {"yvesrocher", "abh", "mac", "tarte", "eos"}
+          НЕ_В_СБОРЕ = {"yvesrocher", "abh", "mac", "tarte", "eos", "besame", "bliss", "clinique", "rhode"}
 
 
           def main():
@@ -1310,7 +1315,7 @@ jobs:
           OUT = Path(__file__).parent / "данные"
           ПОТОЛОК = 700
           # Nordstrom Rack 13.12 после 10 страниц подряд показал «подозрительная активность» на карточках: каждый день туда не ходим
-          ТОЛЬКО_ПО_ЗАПРОСУ = {"nordstromrack"}
+          ТОЛЬКО_ПО_ЗАПРОСУ = {"nordstromrack", "dermstore", "nars", "tilbury"}
 
           # ключ: (название, страницы Sale (женское, мужское), кусок ссылки на товар)
           САЙТЫ = {
@@ -1330,7 +1335,12 @@ jobs:
                                        "https://oldnavy.gap.com/browse/category.do?cid=26061"], "product.do"),
               "jcrew": ("J.Crew", [f"https://www.jcrew.com/plp/sale?Npge={n}" for n in range(1, 11)], "/p/"),
               "nordstromrack": ("Nordstrom Rack", [f"https://www.nordstromrack.com/clearance?page={n}" for n in range(1, 3)], "/s/"),
+              # косметика, 13.12.2026: сборщики готовы, в ежедневный сбор не входят (косметика на паузе)
+              "dermstore": ("Dermstore", ["https://www.dermstore.com/c/sale/"], "/p/"),
+              "nars": ("NARS", ["https://www.narscosmetics.com/USA/last-chance"], ".html"),
+              "tilbury": ("Charlotte Tilbury", ["https://www.charlottetilbury.com/us/products/black-friday-beauty-deals/mystery-box"], "/product"),
           }
+          КОСМЕТИКА = {"dermstore", "nars", "tilbury"}  # для них фильтр косметики не применяем
 
           # Карточка = самый маленький блок вокруг ссылки, где есть картинка и две цены, и внутри только этот товар
           КАРТОЧКИ = r"""(часть) => {
@@ -1356,7 +1366,7 @@ jobs:
           }"""
 
           МУСОР_СТРОКИ = ("$", "%", "save", "link to", "going fast", "online exclusive", "new color", "now on sale",
-                          "comparable", "price:", "new to sale", "last season", "selling fast", "almost gone", "★", "reviews", "top rated", "shop today", "best seller", "bestseller", "color", "extra ", "off", "quick")
+                          "out of a maximum", "holiday collection", "comparable", "price:", "new to sale", "last season", "selling fast", "almost gone", "★", "reviews", "top rated", "shop today", "best seller", "bestseller", "color", "extra ", "off", "quick")
 
 
           КНОПКИ = {"new", "previous", "next"}
@@ -1400,9 +1410,10 @@ jobs:
               for i in range(max(map(len, списки), default=0)):
                   for c in (s[i] for s in списки if i < len(s)):
                       название, цена, старая = имя(c, key == "nordstromrack"), min(c["цены"]), max(c["цены"])
-                      if any(x in название.lower() for x in ("eau de", "parfum", "fragrance", "perfume")) or any(x in c["ссылка"].lower() for x in ("beauty", "perfume", "fragrance", "skincare", "/kids", "/girls", "/boys")) or c["ссылка"] in было or старая <= цена or not название:
+                      косметика = any(x in название.lower() for x in ("eau de", "parfum", "fragrance", "perfume")) or any(x in c["ссылка"].lower() for x in ("beauty", "perfume", "fragrance", "skincare", "/kids", "/girls", "/boys"))
+                      if (косметика and key not in КОСМЕТИКА) or c["ссылка"] in было or старая <= цена or not название:
                           continue
-                      if правила_отбора.причина_отказа(название, "") or размеры_фильтр.широкая(название, ""):
+                      if (key not in КОСМЕТИКА and правила_отбора.причина_отказа(название, "")) or размеры_фильтр.широкая(название, ""):
                           continue
                       было.add(c["ссылка"])
                       rows.append({"артикул": f"{key}-{len(rows)}", "название": название, "тип": "", "бренд": магазин,
@@ -1442,4 +1453,6 @@ jobs:
           git config user.email "kurs-bot@users.noreply.github.com"
           git add sale_*.json top_*.csv report.md
           git commit -m "shopify $(date -u +%F)" || exit 0
-          git push
+          # пока шёл сбор (пару часов), в репозиторий могли положить другое: подтягиваем и пробуем ещё раз
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 20; done
+          exit 1
