@@ -159,6 +159,9 @@ jobs:
               "simon_anthropologie": ("Anthropologie (через Shop Simon)", "https://shop.simon.com", "/collections/store-anthropologie"),
               "simon_fossil": ("Fossil (через Shop Simon)", "https://shop.simon.com", "/collections/store-fossil"),
               "simon_brooksbrothers": ("Brooks Brothers (через Shop Simon)", "https://shop.simon.com", "/collections/store-brooks-brothers"),
+              "simon_champs": ("Champs Sports (через Shop Simon)", "https://shop.simon.com", "/collections/store-champs"),
+              "simon_katespade": ("Kate Spade (через Shop Simon)", "https://shop.simon.com", "/collections/store-kate-spade"),
+              "simon_katespadeoutlet": ("Kate Spade Outlet (через Shop Simon)", "https://shop.simon.com", "/collections/store-kate-spade-outlet"),
               # добавлено 14.11.2026
               "burker": ("Burker (часы)", "https://www.burkerwatches.com", "/collections/sale"),
               "laphont": ("Laphont", "https://laphont.com", "/en-us/collections/sale"),  # без /en-us цены не американские (сверено 14.11)
@@ -1306,6 +1309,8 @@ jobs:
 
           OUT = Path(__file__).parent / "данные"
           ПОТОЛОК = 700
+          # Nordstrom Rack 13.12 после 10 страниц подряд показал «подозрительная активность» на карточках: каждый день туда не ходим
+          ТОЛЬКО_ПО_ЗАПРОСУ = {"nordstromrack"}
 
           # ключ: (название, страницы Sale (женское, мужское), кусок ссылки на товар)
           САЙТЫ = {
@@ -1319,6 +1324,12 @@ jobs:
                                         "https://www.ae.com/us/en/c/men/clearance/clrmens"], "/p/"),
               "on": ("On", ["https://www.on.com/en-us/shop/classics~sale",
                             "https://www.on.com/en-us/shop/classics~sale?page=2"], "/products/"),
+              "gap": ("GAP", ["https://www.gap.com/browse/category.do?cid=65179",
+                              "https://www.gap.com/browse/category.do?cid=65289"], "product.do"),
+              "oldnavy": ("Old Navy", ["https://oldnavy.gap.com/browse/category.do?cid=26190",
+                                       "https://oldnavy.gap.com/browse/category.do?cid=26061"], "product.do"),
+              "jcrew": ("J.Crew", [f"https://www.jcrew.com/plp/sale?Npge={n}" for n in range(1, 11)], "/p/"),
+              "nordstromrack": ("Nordstrom Rack", [f"https://www.nordstromrack.com/clearance?page={n}" for n in range(1, 3)], "/s/"),
           }
 
           # Карточка = самый маленький блок вокруг ссылки, где есть картинка и две цены, и внутри только этот товар
@@ -1345,14 +1356,19 @@ jobs:
           }"""
 
           МУСОР_СТРОКИ = ("$", "%", "save", "link to", "going fast", "online exclusive", "new color", "now on sale",
-                          "comparable", "price:", "new to sale", "last season", "reviews", "top rated", "shop today", "best seller", "bestseller", "color", "extra ", "off", "quick")
+                          "comparable", "price:", "new to sale", "last season", "selling fast", "almost gone", "★", "reviews", "top rated", "shop today", "best seller", "bestseller", "color", "extra ", "off", "quick")
 
 
-          def имя(c):
-              for s in c["строки"]:
-                  if len(s) > 3 and not any(m in s.lower() for m in МУСОР_СТРОКИ):
-                      return s
-              return c["alt"]
+          КНОПКИ = {"new", "previous", "next"}
+
+
+          def имя(c, бренд_первой_строкой=False):
+              годные = [s for s in c["строки"]
+                        if len(s) > 3 and any(x.isalpha() for x in s) and s.lower() not in КНОПКИ
+                        and not any(m in s.lower() for m in МУСОР_СТРОКИ)]
+              if not годные:
+                  return c["alt"]
+              return " ".join(годные[:2]) if бренд_первой_строкой else годные[0]
 
 
           def собрать(browser, key):
@@ -1383,8 +1399,8 @@ jobs:
               # по очереди из женского и мужского, чтобы потолок не срезал один раздел целиком
               for i in range(max(map(len, списки), default=0)):
                   for c in (s[i] for s in списки if i < len(s)):
-                      название, цена, старая = имя(c), min(c["цены"]), max(c["цены"])
-                      if any(x in c["ссылка"].lower() for x in ("beauty", "perfume", "fragrance", "skincare", "/kids", "/girls", "/boys")) or c["ссылка"] in было or старая <= цена or not название:
+                      название, цена, старая = имя(c, key == "nordstromrack"), min(c["цены"]), max(c["цены"])
+                      if any(x in название.lower() for x in ("eau de", "parfum", "fragrance", "perfume")) or any(x in c["ссылка"].lower() for x in ("beauty", "perfume", "fragrance", "skincare", "/kids", "/girls", "/boys")) or c["ссылка"] in было or старая <= цена or not название:
                           continue
                       if правила_отбора.причина_отказа(название, "") or размеры_фильтр.широкая(название, ""):
                           continue
@@ -1406,7 +1422,7 @@ jobs:
           if __name__ == "__main__":
               with sync_playwright() as p:
                   b = p.chromium.launch(channel="chrome", headless=True)
-                  итоги = [собрать(b, k) for k in sys.argv[1:] or list(САЙТЫ)]
+                  итоги = [собрать(b, k) for k in sys.argv[1:] or [k for k in САЙТЫ if k not in ТОЛЬКО_ПО_ЗАПРОСУ]]
                   b.close()
               sys.exit(0 if all(итоги) else 2)
           PYEOF_10
@@ -1416,7 +1432,7 @@ jobs:
           python puma.py || { echo "ВНИМАНИЕ: PUMA собрался не полностью"; echo "PUMA" >> провалы.txt; }
           python victorias.py || { echo "ВНИМАНИЕ: Victoria's Secret собрался не полностью"; echo "Victoria's Secret" >> провалы.txt; }
           python outnet.py || { echo "ВНИМАНИЕ: THE OUTNET собрался не полностью"; echo "THE OUTNET" >> провалы.txt; }
-          python витрины.py || { echo "ВНИМАНИЕ: витрины собрались не полностью"; echo "Витрины (Banana Republic, GAP Factory, J.Crew Factory, American Eagle, On)" >> провалы.txt; }
+          python витрины.py || { echo "ВНИМАНИЕ: витрины собрались не полностью"; echo "Витрины (Banana Republic, GAP, GAP Factory, Old Navy, J.Crew, J.Crew Factory, American Eagle, On)" >> провалы.txt; }
           python3 отчёт_сбора.py данные report.md || true
           cp report.md "$GITHUB_WORKSPACE/report.md" || true
           cp данные/sale_*.json данные/top_*.csv "$GITHUB_WORKSPACE/" || true
