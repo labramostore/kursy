@@ -1092,6 +1092,9 @@ jobs:
 
           from playwright.sync_api import sync_playwright
 
+          import правила_отбора
+          from универсальный import write_top_csv
+
           DIR = Path(__file__).parent
           OUT = DIR / "данные"
           BASE = "https://theoutnet.com"
@@ -1198,6 +1201,10 @@ jobs:
               out = OUT / "sale_outnet.json"
               out.write_text(json.dumps({"сайт": "THE OUTNET", "дата": date.today().isoformat(), "валюта": "USD",
                                          "товаров": len(rows), "rows": rows}, ensure_ascii=False), encoding="utf-8")
+              # top_outnet.csv для таблицы: лучшие по скидке, без детского по правилам отбора
+              top = [dict(r, тип=r.get("тип", ""), цвет=r.get("цвет", "")) for r in rows
+                     if not правила_отбора.причина_отказа(r["название"] + " " + r["артикул"], "")]
+              write_top_csv("outnet", top)
               print(json.dumps(stat, ensure_ascii=False))
               print(f"Записано: {out} ({len(rows)} товаров с реальной скидкой)")
 
@@ -1278,12 +1285,138 @@ jobs:
           if __name__ == "__main__":
               main()
           PYEOF_9
+          cat > витрины.py <<'PYEOF_10'
+          """Бесплатный сборщик для магазинов, чьи страницы Sale открываются в обычном Chrome:
+          Banana Republic, GAP Factory, J.Crew Factory, American Eagle, On.
+          Читает карточки прямо со страницы (без ИИ и без кредитов). Защиту сайтов не обходим.
+          Берём только товары с двумя ценами (старая выше новой), в порядке самого сайта.
+
+          Запуск:  venv/bin/python витрины.py            (все)
+                   venv/bin/python витрины.py banana     (один)
+          """
+          import json
+          import sys
+          from datetime import date
+          from pathlib import Path
+
+          from playwright.sync_api import sync_playwright
+
+          import правила_отбора
+          import размеры_фильтр
+
+          OUT = Path(__file__).parent / "данные"
+          ПОТОЛОК = 700
+
+          # ключ: (название, страницы Sale (женское, мужское), кусок ссылки на товар)
+          САЙТЫ = {
+              "banana": ("Banana Republic", ["https://bananarepublic.gap.com/browse/category.do?cid=26495",
+                                             "https://bananarepublic.gap.com/browse/category.do?cid=1014757"], "product.do"),
+              "gapfactory": ("GAP Factory", ["https://www.gapfactory.com/browse/category.do?cid=1042792",
+                                             "https://www.gapfactory.com/browse/category.do?cid=1092773"], "product.do"),
+              "jcrewfactory": ("J.Crew Factory", ["https://factory.jcrew.com/sale/women",
+                                                  "https://factory.jcrew.com/sale/men"], "/p/"),
+              "ae": ("American Eagle", ["https://www.ae.com/us/en/c/women/clearance/clrwomens",
+                                        "https://www.ae.com/us/en/c/men/clearance/clrmens"], "/p/"),
+              "on": ("On", ["https://www.on.com/en-us/shop/classics~sale",
+                            "https://www.on.com/en-us/shop/classics~sale?page=2"], "/products/"),
+          }
+
+          # Карточка = самый маленький блок вокруг ссылки, где есть картинка и две цены, и внутри только этот товар
+          КАРТОЧКИ = r"""(часть) => {
+            const id = a => (a.href.match(/pid=(\d+)/) || [])[1] || a.href.split('?')[0].split('#')[0];
+            const out = {};
+            for (const a of document.querySelectorAll('a[href*="' + часть + '"]')) {
+              const key = id(a);
+              if (out[key]) continue;
+              let n = a;
+              for (let i = 0; i < 7 && n; i++, n = n.parentElement) {
+                if (new Set([...n.querySelectorAll('a[href*="' + часть + '"]')].map(id)).size > 1) break;
+                const t = n.innerText || '';
+                const цены = (t.match(/\$\s?\d[\d,]*(\.\d\d)?/g) || []).map(x => parseFloat(x.replace(/[$,\s]/g, '')));
+                const img = n.querySelector('img');
+                if (цены.length >= 2 && img) {
+                  const строки = t.split('\n').map(x => x.trim()).filter(Boolean);
+                  out[key] = {ссылка: a.href, цены, картинка: img.currentSrc || img.src || '', alt: img.alt || '', строки};
+                  break;
+                }
+              }
+            }
+            return out;
+          }"""
+
+          МУСОР_СТРОКИ = ("$", "%", "save", "link to", "going fast", "online exclusive", "new color", "now on sale",
+                          "comparable", "price:", "new to sale", "last season", "reviews", "top rated", "shop today", "best seller", "bestseller", "color", "extra ", "off", "quick")
+
+
+          def имя(c):
+              for s in c["строки"]:
+                  if len(s) > 3 and not any(m in s.lower() for m in МУСОР_СТРОКИ):
+                      return s
+              return c["alt"]
+
+
+          def собрать(browser, key):
+              магазин, адреса, часть = САЙТЫ[key]
+              pg = browser.new_context(locale="en-US", viewport={"width": 1366, "height": 900}).new_page()
+              списки, ошибки = [], []
+              for адрес in адреса:
+                  try:
+                      ответ = pg.goto(адрес, wait_until="domcontentloaded", timeout=45000)
+                      if not ответ or ответ.status != 200:
+                          ошибки.append(f"ответ {ответ.status if ответ else None}: {адрес}")
+                          continue
+                      pg.wait_for_timeout(5000)
+                      найдено, тихо = {}, 0
+                      for _ in range(60):
+                          было = len(найдено)
+                          найдено.update(pg.evaluate(КАРТОЧКИ, часть))
+                          тихо = тихо + 1 if len(найдено) == было else 0
+                          if тихо >= 8 or len(найдено) >= ПОТОЛОК:
+                              break
+                          pg.mouse.wheel(0, 1600)
+                          pg.wait_for_timeout(900)
+                      списки.append(list(найдено.values()))
+                  except Exception as e:
+                      ошибки.append(f"{type(e).__name__}: {str(e)[:100]}")
+              pg.context.close()
+              rows, было = [], set()
+              # по очереди из женского и мужского, чтобы потолок не срезал один раздел целиком
+              for i in range(max(map(len, списки), default=0)):
+                  for c in (s[i] for s in списки if i < len(s)):
+                      название, цена, старая = имя(c), min(c["цены"]), max(c["цены"])
+                      if any(x in c["ссылка"].lower() for x in ("beauty", "perfume", "fragrance", "skincare", "/kids", "/girls", "/boys")) or c["ссылка"] in было or старая <= цена or not название:
+                          continue
+                      if правила_отбора.причина_отказа(название, "") or размеры_фильтр.широкая(название, ""):
+                          continue
+                      было.add(c["ссылка"])
+                      rows.append({"артикул": f"{key}-{len(rows)}", "название": название, "тип": "", "бренд": магазин,
+                                   "цена_сейчас": цена, "цена_была": старая, "скидка_%": round((старая - цена) / старая * 100),
+                                   "валюта": "USD", "картинка": c["картинка"], "ссылка": c["ссылка"], "размеры": [],
+                                   "магазин": магазин, "дата_сбора": date.today().isoformat()})
+              rows = rows[:ПОТОЛОК]
+              if rows:  # пустым сбором вчерашний файл не затираем
+                  OUT.mkdir(exist_ok=True)
+                  (OUT / f"sale_{key}.json").write_text(json.dumps(
+                      {"сайт": магазин, "дата": date.today().isoformat(), "валюта": "USD", "товаров": len(rows), "rows": rows},
+                      ensure_ascii=False), encoding="utf-8")
+              print(магазин, len(rows), "по разделам:", [len(s) for s in списки], ошибки or "", flush=True)
+              return bool(rows) and not ошибки
+
+
+          if __name__ == "__main__":
+              with sync_playwright() as p:
+                  b = p.chromium.launch(channel="chrome", headless=True)
+                  итоги = [собрать(b, k) for k in sys.argv[1:] or list(САЙТЫ)]
+                  b.close()
+              sys.exit(0 if all(итоги) else 2)
+          PYEOF_10
           python универсальный.py || { echo "ВНИМАНИЕ: часть сайтов собралась не полностью, см. строки выше"; echo "Универсальный (Shopify и Shop Simon)" >> провалы.txt; }
           python salesforce.py || { echo "ВНИМАНИЕ: часть сайтов Salesforce собралась не полностью"; echo "Salesforce (Skechers, Tory Burch, Saucony, Gymshark, Snipes DE)" >> провалы.txt; }
           python zappos.py || { echo "ВНИМАНИЕ: Zappos/6pm собрались не полностью"; echo "Zappos и 6pm" >> провалы.txt; }
           python puma.py || { echo "ВНИМАНИЕ: PUMA собрался не полностью"; echo "PUMA" >> провалы.txt; }
           python victorias.py || { echo "ВНИМАНИЕ: Victoria's Secret собрался не полностью"; echo "Victoria's Secret" >> провалы.txt; }
           python outnet.py || { echo "ВНИМАНИЕ: THE OUTNET собрался не полностью"; echo "THE OUTNET" >> провалы.txt; }
+          python витрины.py || { echo "ВНИМАНИЕ: витрины собрались не полностью"; echo "Витрины (Banana Republic, GAP Factory, J.Crew Factory, American Eagle, On)" >> провалы.txt; }
           python3 отчёт_сбора.py данные report.md || true
           cp report.md "$GITHUB_WORKSPACE/report.md" || true
           cp данные/sale_*.json данные/top_*.csv "$GITHUB_WORKSPACE/" || true
@@ -1293,8 +1426,4 @@ jobs:
           git config user.email "kurs-bot@users.noreply.github.com"
           git add sale_*.json top_*.csv report.md
           git commit -m "shopify $(date -u +%F)" || exit 0
-          for i in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
-            sleep 5
-          done
-          exit 1
+          git push
