@@ -402,10 +402,12 @@ jobs:
           """
           import csv
           import html as H
+          import http.client
           import json
           import re
           import sys
           import time
+          import urllib.error
           import urllib.request
           from datetime import date, datetime, timedelta, timezone
           from pathlib import Path
@@ -442,6 +444,7 @@ jobs:
 
           def get(url):
               req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US"})
+              последняя = "429/503"
               for wait in (0, 20, 60):
                   time.sleep(wait)
                   try:
@@ -450,7 +453,9 @@ jobs:
                   except urllib.error.HTTPError as e:
                       if e.code not in (429, 503):
                           raise
-              raise RuntimeError(f"сайт не отвечает (429/503): {url}")
+                  except (OSError, http.client.HTTPException) as e:  # обрыв или таймаут: пробуем ещё раз
+                      последняя = type(e).__name__
+              raise RuntimeError(f"сайт не отвечает ({последняя}): {url}")
 
 
           def text(s):
@@ -1193,7 +1198,14 @@ jobs:
                           if n == limit_pages:
                               stat["потолок"] = f"достигнут предел {limit_pages} порций, возможно, это не весь Sale"
                               break
-                          more.first.click()
+                          try:
+                              more.first.click()
+                          except Exception:
+                              try:  # кнопку иногда перекрывает всплывающее окно: нажимаем напрямую
+                                  more.first.dispatch_event("click")
+                              except Exception as e:  # уже собранное не теряем
+                                  stat["потолок"] = f"кнопка «Load more» не нажалась после {n} порций: {type(e).__name__}"
+                                  break
                           pg.wait_for_timeout(int(PAUSE * 1000))
                   finally:
                       browser.close()
