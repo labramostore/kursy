@@ -1,9 +1,7 @@
-# Отчёт сбора — 13.12.2026 07:11 (Астана)
+# Отчёт сбора — 13.12.2026 17:56 (Астана)
 
 ## Что не собралось
-- Универсальный (Shopify и Shop Simon)
-- Salesforce (Skechers, Tory Burch, Saucony, Gymshark, Snipes DE)
-- THE OUTNET
+- Ничего: все сборщики отработали без ошибок.
 
 ## Файлы, которые не обновились сегодня
 - Нет: все файлы свежие.
@@ -18,7 +16,7 @@
 | alo | 100 | 50 | 13.12 |
 | ashford | 0 | 0 | 13.12 |
 | asphaltgold | 100 | 50 | 13.12 |
-| banana | 240 | — | 13.12 |
+| banana | 239 | — | 13.12 |
 | burker | 0 | 0 | 13.12 |
 | champion | 100 | 50 | 13.12 |
 | dkny | 100 | 50 | 13.12 |
@@ -26,20 +24,21 @@
 | evo_bags | 100 | 50 | 13.12 |
 | evo_men | 100 | 50 | 13.12 |
 | evo_women | 100 | 50 | 13.12 |
-| gap | 194 | — | 13.12 |
-| gapfactory | 193 | — | 13.12 |
+| gap | 193 | — | 13.12 |
+| gapfactory | 192 | — | 13.12 |
 | gymshark | 100 | 50 | 13.12 |
-| jcrew | 263 | — | 13.12 |
-| jcrewfactory | 58 | — | 13.12 |
+| jcrew | 295 | — | 13.12 |
+| jcrewfactory | 60 | — | 13.12 |
 | juicy | 76 | 50 | 13.12 |
 | jwpei | 100 | 50 | 13.12 |
 | karl | 67 | 50 | 13.12 |
 | laphont | 18 | 18 | 13.12 |
-| oldnavy | 238 | — | 13.12 |
-| on | 23 | — | 13.12 |
+| oldnavy | 231 | — | 13.12 |
+| on | 27 | — | 13.12 |
+| outnet | 2397 | 50 | 13.12 |
 | puma | 100 | 50 | 13.12 |
 | reebok | 100 | 50 | 13.12 |
-| saucony | 77 | 50 | 13.12 |
+| saucony | 79 | 50 | 13.12 |
 | shoebacca_men | 100 | 50 | 13.12 |
 | shoebacca_women | 100 | 50 | 13.12 |
 | shoepalace | 100 | 50 | 13.12 |
@@ -53,7 +52,7 @@
 | simon_calvinklein | 100 | 50 | 13.12 |
 | simon_champs | 100 | 50 | 13.12 |
 | simon_clarks | 100 | 50 | 13.12 |
-| simon_crocs | 100 | 50 | 13.12 |
+| simon_crocs | 92 | 50 | 13.12 |
 | simon_drmartens | 100 | 50 | 13.12 |
 | simon_footlocker | 100 | 50 | 13.12 |
 | simon_fossil | 100 | 50 | 13.12 |
@@ -66,14 +65,15 @@
 | simon_marcjacobs | 100 | 50 | 13.12 |
 | simon_newbalance | 44 | 44 | 13.12 |
 | skechers | 100 | 50 | 13.12 |
-| stevemadden_bags | 80 | 50 | 13.12 |
+| snipes_de | 100 | 50 | 13.12 |
+| stevemadden_bags | 79 | 50 | 13.12 |
 | stevemadden_men | 53 | 50 | 13.12 |
 | stevemadden_women | 100 | 50 | 13.12 |
 | toryburch | 100 | 50 | 13.12 |
-| uspa | 39 | 39 | 13.12 |
+| uspa | 38 | 38 | 13.12 |
 | vs | 100 | 50 | 13.12 |
 | wss | 100 | 50 | 13.12 |
 | zappos_men | 100 | 50 | 13.12 |
 | zappos_women | 100 | 50 | 13.12 |
 
-Всего магазинов с файлом: 63. Сбор отчёта: 07:11 по Астане.
+Всего магазинов с файлом: 65. Сбор отчёта: 17:56 по Астане.
