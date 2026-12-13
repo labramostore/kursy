@@ -166,6 +166,7 @@ jobs:
               "besame": ("Besame Cosmetics", "https://besamecosmetics.com", "/collections/all"),
               "bliss": ("Bliss", "https://www.blissworld.com", "/collections/all"),
               "clinique": ("Clinique", "https://www.clinique.com", "/collections/all"),
+              "kiko": ("KIKO Milano", "https://us.kikocosmetics.com", "/collections/sale"),
               "rhode": ("Rhode", "https://www.rhodeskin.com", "/collections/all"),
               # добавлено 14.11.2026
               "burker": ("Burker (часы)", "https://www.burkerwatches.com", "/collections/sale"),
@@ -366,7 +367,7 @@ jobs:
 
           # Не берём в ежедневный сбор (решение Ильи): косметика, детские, техника на паузе; ALDO и Forever 21 убраны из подборки.
           # Сборщики этих сайтов остаются в файлах на случай возврата, но в облако не ходят.
-          НЕ_В_СБОРЕ = {"yvesrocher", "abh", "mac", "tarte", "eos", "besame", "bliss", "clinique", "rhode"}
+          НЕ_В_СБОРЕ = {"justfab", "yvesrocher", "abh", "mac", "tarte", "eos", "besame", "bliss", "clinique", "rhode", "kiko"}
 
 
           def main():
