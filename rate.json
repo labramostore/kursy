@@ -1,7 +1,7 @@
 {
- "sell": 88.1,
+ "sell": 86.15,
  "cbr": 82.3316,
- "eur_sell": 93.85,
+ "eur_sell": 92.15,
  "eur_cbr": 88.0125,
  "date": "2026-12-24",
  "source": "api.tbank.ru, DebitCardsTransfers, sell"
